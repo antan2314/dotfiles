@@ -1,0 +1,62 @@
+# btop theme: Gruvbox Material + orange accent. Keys follow /usr/share/btop/themes/gruvbox_dark.theme.
+
+# Main background; only used if theme_background = True (we let kitty's background show).
+theme[main_bg]="#1b1d22"
+theme[main_fg]="#d4be98"
+
+# Box titles and the highlighted shortcut letters: the accent.
+theme[title]="#f39a4b"
+theme[hi_fg]="#f39a4b"
+
+# Selected process row.
+theme[selected_bg]="#3a3d44"
+theme[selected_fg]="#f39a4b"
+
+theme[inactive_fg]="#7c6f64"
+theme[graph_text]="#7c6f64"
+theme[meter_bg]="#3a3d44"
+theme[proc_misc]="#89b482"
+
+# Box outlines: muted, so the orange titles stand out (thin box lines in #3a3d44 are too faint).
+theme[cpu_box]="#7c6f64"
+theme[mem_box]="#7c6f64"
+theme[net_box]="#7c6f64"
+theme[proc_box]="#7c6f64"
+theme[div_line]="#3a3d44"
+
+# Gradients: aqua (low) -> yellow -> orange/red (high), the same ramp as cava.
+theme[temp_start]="#89b482"
+theme[temp_mid]="#d8a657"
+theme[temp_end]="#ea6962"
+
+theme[cpu_start]="#89b482"
+theme[cpu_mid]="#d8a657"
+theme[cpu_end]="#f39a4b"
+
+theme[free_start]="#a9b665"
+theme[free_mid]="#a9b665"
+theme[free_end]="#a9b665"
+
+theme[cached_start]="#7daea3"
+theme[cached_mid]="#7daea3"
+theme[cached_end]="#7daea3"
+
+theme[available_start]="#89b482"
+theme[available_mid]="#89b482"
+theme[available_end]="#89b482"
+
+theme[used_start]="#d8a657"
+theme[used_mid]="#f39a4b"
+theme[used_end]="#ea6962"
+
+theme[download_start]="#7daea3"
+theme[download_mid]="#89b482"
+theme[download_end]="#a9b665"
+
+theme[upload_start]="#d8a657"
+theme[upload_mid]="#f39a4b"
+theme[upload_end]="#ea6962"
+
+theme[process_start]="#89b482"
+theme[process_mid]="#d8a657"
+theme[process_end]="#f39a4b"

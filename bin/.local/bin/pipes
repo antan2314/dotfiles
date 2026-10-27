@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# pipes.sh in palette colors. -c takes terminal color numbers, which kitty maps to the palette:
+# 208 = orange (kitty.conf points it at #f39a4b), 3 = yellow, 6 = aqua, 2 = green.
+# -t 0 = square pipes (matches the flat look), -p 3 pipes, -R random start.
+exec pipes.sh -t 0 -p 3 -R -c 208 -c 3 -c 6 -c 2 "$@"

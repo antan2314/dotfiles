@@ -47,6 +47,20 @@ stow kde-colors wallpaper kde-decoration
 | Bar widget "dwm status" (cpu, vol, mem, clock, now playing) | `plasmoids/org.dotfiles.dwmstatus/` | copied to `~/.local/share/plasma/plasmoids/`; needs `playerctl` (Fedora repo) |
 | Panel Colorizer 8.0.0 (flat `#16181c` bar) | `scripts/install-panel-colorizer.sh` (pinned + sha256), settings in `scripts/bar.js` | `~/.local/share/plasma/plasmoids/luisbocanegra.panel.colorizer/` |
 | 5 desktops: term, web, chat, music, mon | `scripts/kde-apply.sh` | KWin (`[Desktops]` in `~/.config/kwinrc`) |
+| kitty (terminal; default in KDE) | `kitty/.config/kitty/kitty.conf` | symlinked |
+| fish (only inside kitty; login shell stays bash) | `fish/.config/fish/config.fish`, `functions/fish_prompt.fish` | symlinked; fish keeps its own `fish_variables` next to them |
+| btop theme + settings | `btop/.config/btop/themes/gruvbox-orange.theme`, `btop.conf` | symlinked; btop writes setting changes from its menu through the link into the repo |
+| cava | `cava/.config/cava/config` | symlinked |
+| fastfetch | `fastfetch/.config/fastfetch/config.jsonc` | symlinked |
+| pipes.sh (pinned commit + sha256) | `scripts/install-pipes.sh`; palette flags in `bin/.local/bin/pipes` | `~/.local/bin/pipes.sh`, `~/.local/bin/pipes` (symlinked) |
+
+Fedora packages for Phase 5: `sudo dnf install kitty fish btop cava playerctl`. Then `stow kitty fish btop cava fastfetch bin`.
+
+Notes:
+- **kitty keeps window decorations on.** Our KWin decoration has no title bar, and it's what draws the orange focus border.
+- **kitty maps color 208 to the orange accent.** Color 208 is xterm's "dark orange", so tools that ask for it (pipes.sh) get `#f39a4b`.
+- **cava uses `method = pulse`.** Fedora builds cava without native PipeWire input, and PipeWire's Pulse layer serves the same audio.
+- **btop has `vim_keys` on:** h/j/k/l move around, matching the tiling keys.
 
 The tray shows only notifications and network. Everything else is behind its `^` arrow; the list is `trayHidden` in `scripts/bar.js`. A new app's tray icon shows until its id is added there.
 
@@ -85,6 +99,7 @@ Meta+Shift+Left/Right (move window to the previous/next screen) are unchanged.
 
 | Bar / launcher | Action |
 |---|---|
+| Meta+Shift+Return or Ctrl+Alt+T | open kitty (Konsole no longer has Ctrl+Alt+T) |
 | tap Meta (or Alt+Space) | KRunner: type an app name, Enter (dwm's dmenu) |
 | click a tag icon | switch to that desktop |
 | scroll / click on `vol` | change volume / mute |
@@ -117,7 +132,10 @@ If the desktop breaks:
    $k kwin "Window Quick Tile Right" "" "" 1 4 285212692 0 0 0             # Meta+Right
    $k kwin "Window Quick Tile Top" "" "" 1 4 285212691 0 0 0               # Meta+Up
    $k kwin "Window Quick Tile Bottom" "" "" 1 4 285212693 0 0 0            # Meta+Down
+   $k kitty.desktop _launch "" "" 0
+   $k org.kde.konsole.desktop _launch "" "" 1 4 201326676 0 0 0            # Ctrl+Alt+T back to Konsole
    ```
+   Restoring `kdeglobals` in step 3 puts Konsole back as the default terminal.
 2. **Remove any Stow symlinks** that point into this repo (`stow -D <package>` for each package).
 3. **Restore the backed-up files** over the current ones. Stop Plasma first, or it may save its current panels over the restored layout when it quits:
    ```sh
