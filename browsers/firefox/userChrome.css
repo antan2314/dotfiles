@@ -1,0 +1,62 @@
+/*
+  Firefox 158: tabs, toolbar, URL bar and menus in the palette; square and flat.
+  Firefox renamed its theme variables (e.g. --toolbar-bgcolor -> --toolbar-background-color);
+  every name here was checked against this version's omni.ja.
+
+  Set on the toolbox elements too, because Firefox redefines some of them there and a value
+  on :root alone wouldn't reach.
+*/
+:root,
+#navigator-toolbox,
+#nav-bar,
+#TabsToolbar {
+  /* Tab strip: the same dark as the desktop bar. */
+  --toolbox-background-color: #16181c !important;
+  --toolbox-background-color-inactive: #16181c !important;
+  --toolbox-text-color: #d4be98 !important;
+  --toolbox-text-color-inactive: #7c6f64 !important;
+
+  /* Navigation toolbar. */
+  --toolbar-background-color: #1f2227 !important;
+  --toolbar-text-color: #d4be98 !important;
+  --toolbar-border-color: #3a3d44 !important;
+
+  /* Tabs: selected = surface + orange text. */
+  --tab-background-color-selected: #24272d !important;
+  --tab-text-color-selected: #f39a4b !important;
+
+  /* URL bar. */
+  --toolbar-field-background-color: #24272d !important;
+  --toolbar-field-background-color-focus: #24272d !important;
+  --toolbar-field-text-color: #d4be98 !important;
+  --toolbar-field-text-color-focus: #d4be98 !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-border-color-focus: #f39a4b !important;
+
+  /* Menus and popups. */
+  --panel-background-color: #1f2227 !important;
+  --panel-text-color: #d4be98 !important;
+  --panel-border-color: #3a3d44 !important;
+
+  --sidebar-background-color: #1b1d22 !important;
+  --sidebar-text-color: #d4be98 !important;
+
+  --color-accent-primary: #f39a4b !important;
+  --focus-outline-color: #f39a4b !important;
+
+  /* Square, everywhere: Firefox's shared radius tokens plus the specific ones. */
+  --border-radius-small: 0 !important;
+  --border-radius-medium: 0 !important;
+  --tab-border-radius: 0 !important;
+  --toolbarbutton-border-radius: 0 !important;
+  --urlbar-border-radius: 0 !important;
+  --urlbar-inner-border-radius: 0 !important;
+  --urlbar-background-border-radius: 0 !important;
+  --panel-border-radius: 0 !important;
+}
+
+/* Selected tab: 2px orange line on top, like the active dwm tag. */
+.tabbrowser-tab[visuallyselected] > .tab-stack > .tab-background {
+  box-shadow: inset 0 2px 0 #f39a4b !important;
+  outline: none !important;
+}

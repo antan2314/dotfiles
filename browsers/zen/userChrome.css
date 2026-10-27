@@ -1,0 +1,50 @@
+/*
+  Zen Twilight 1.24t: the palette over Zen's own theme variables.
+  Variable names checked against this build's zen-theme.css. Zen updates often, so this
+  sticks to variables (stable) over selectors (break on redesigns).
+
+  userChrome.css loads as a *user* stylesheet, so !important here beats Zen's styles and the
+  colors its workspace-gradient code sets at runtime.
+  Radius and the gap around the page are prefs instead: see user.js.
+*/
+:root {
+  --zen-primary-color: #f39a4b !important;
+  --zen-colors-primary: #24272d !important;
+  --zen-colors-secondary: #24272d !important;
+  --zen-colors-tertiary: #1f2227 !important;
+  --zen-colors-border: #3a3d44 !important;
+
+  /* Sidebar and the frame around pages: the app background, flat (no workspace gradient). */
+  --zen-main-browser-background: #1b1d22 !important;
+  --zen-main-browser-background-toolbar: #1b1d22 !important;
+  --zen-themed-toolbar-bg-transparent: #1b1d22 !important;
+
+  --zen-dialog-background: #1f2227 !important;
+  --zen-urlbar-background: #24272d !important;
+  --zen-toolbar-element-bg: #24272d !important;
+  --zen-toolbar-element-bg-hover: #3a3d44 !important;
+
+  --toolbar-color: #d4be98 !important;
+  --toolbox-textcolor: #d4be98 !important;
+  --arrowpanel-background: #1f2227 !important;
+  --arrowpanel-color: #d4be98 !important;
+  --focus-outline-color: #f39a4b !important;
+
+  --toolbarbutton-border-radius: 0px !important;
+  --tab-border-radius: 0px !important;
+}
+
+/* Selected tab: surface background, orange label, 2px orange bar on the left, like an active dwm tag. */
+.tabbrowser-tab[visuallyselected] > .tab-stack > .tab-background {
+  background: #24272d !important;
+  box-shadow: inset 2px 0 0 #f39a4b !important;
+}
+.tabbrowser-tab[visuallyselected] .tab-label {
+  color: #f39a4b !important;
+}
+
+/* Square everything that Zen rounds with its own radius values. */
+.tab-background,
+#urlbar-background {
+  border-radius: 0 !important;
+}
