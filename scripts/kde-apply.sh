@@ -65,15 +65,21 @@ d BorderSizeAuto false
 
 # --- Phase 4: desktops for the bar's tags, Meta key ---
 
-# Five desktops, one per tag icon in the dwmtags widget. Names show in KRunner/Overview.
+# Four desktops, one per tag icon in the dwmtags widget. Names show in KRunner/Overview.
+# (The monitor tiles live on desktop 1's right screen, so there's no separate "mon" desktop.)
 vdm=(org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager)
-names=(term web chat music mon)
+names=(term web chat music)
 count=$(busctl --user get-property "${vdm[@]}" count | awk '{print $2}')
 for ((i = count; i < ${#names[@]}; i++)); do
     busctl --user call "${vdm[@]}" createDesktop us "$i" "${names[$i]}"
 done
 # `desktops` prints: a(uss) N  index "id" "name"  index "id" "name" ...
-mapfile -t ids < <(busctl --user get-property "${vdm[@]}" desktops | grep -o '"[0-9a-f-]\{36\}"' | tr -d '"')
+desktop_ids() { busctl --user get-property "${vdm[@]}" desktops | grep -o '"[0-9a-f-]\{36\}"' | tr -d '"'; }
+mapfile -t ids < <(desktop_ids)
+for ((i = ${#ids[@]} - 1; i >= ${#names[@]}; i--)); do # extras; their windows move to a neighbor
+    busctl --user call "${vdm[@]}" removeDesktop s "${ids[$i]}"
+done
+mapfile -t ids < <(desktop_ids)
 for i in "${!names[@]}"; do
     busctl --user call "${vdm[@]}" setDesktopName ss "${ids[$i]}" "${names[$i]}"
 done
@@ -108,23 +114,29 @@ busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel setSh
     2  4 $((0x13000004)) 0 0 0  4 $((0x0C000054)) 0 0 0 \
     6 >/dev/null  # Meta+Shift+Return, Ctrl+Alt+T
 
-# --- Phase 7: desktop keys and app rules ---
+# --- Phase 7: per-screen desktops, desktop keys and app rules ---
+
+# Each screen has its own current desktop (KWin 6.7), like dwm's per-monitor tags: the right
+# screen can keep showing the monitor tiles while the left one switches. Meta+N acts on the
+# screen that has focus.
+kwriteconfig6 --file kwinrc --group Windows --key PerOutputVirtualDesktops true
 
 # dwm: Mod+N shows tag N, Mod+Shift+N sends the focused window there.
 # Meta+1..5 belonged to the old dock's task manager entries; that widget is gone.
 # Shift+digit types a symbol, and KDE may record "Meta+Shift+1" as "Meta+!", so the move keys
-# get both forms (US layout: ! @ # $ %). Digits are 0x31..; F1 is 0x01000030.
-shifted=(0x21 0x40 0x23 0x24 0x25)
-for n in 1 2 3 4 5; do
+# get both forms (US layout: ! @ # $). Digits are 0x31..; F1 is 0x01000030.
+shifted=(0x21 0x40 0x23 0x24)
+for n in 1 2 3 4; do
     set_keys plasmashell "activate task manager entry $n" 0
     digit=$((0x30 + n))
-    if ((n <= 4)); then # keep KDE's own Ctrl+F1..F4 as well
-        set_keys kwin "Switch to Desktop $n" 2  4 $((0x10000000 | digit)) 0 0 0  4 $((0x04000000 | (0x01000030 + n - 1))) 0 0 0
-    else
-        set_keys kwin "Switch to Desktop $n" 1  4 $((0x10000000 | digit)) 0 0 0
-    fi
+    # keep KDE's own Ctrl+F1..F4 as well
+    set_keys kwin "Switch to Desktop $n" 2  4 $((0x10000000 | digit)) 0 0 0  4 $((0x04000000 | (0x01000030 + n - 1))) 0 0 0
     set_keys kwin "Window to Desktop $n" 2  4 $((0x12000000 | digit)) 0 0 0  4 $((0x10000000 | ${shifted[n - 1]})) 0 0 0
 done
+# Desktop 5 ("mon") was removed; free its keys.
+set_keys plasmashell "activate task manager entry 5" 0
+set_keys kwin "Switch to Desktop 5" 0
+set_keys kwin "Window to Desktop 5" 0
 
 # Window rules (~/.config/kwinrulesrc): apps open on their desktop. "Apply initially" (3), so
 # you can still move them. Desktop ids differ per machine, so look them up by name.
@@ -142,7 +154,7 @@ rule() { # rule <group> <description> <window class regex> <desktop name>
 rule rice-web "rice: browsers on web" '^(zen-twilight|firefox)$' web
 rule rice-chat "rice: Discord on chat" '^(discord|Discord)$' chat
 rule rice-music "rice: Spotify on music" '^(spotify|Spotify)$' music
-rule rice-monitor "rice: monitor windows on mon" '^monitor-' mon
+rule rice-monitor "rice: monitor windows on term (right screen: bin/monitor moves them)" '^monitor-' term
 rule rice-codewall "rice: codewall on term" '^codewall$' term
 # Keep rules made in System Settings; add ours to the list once.
 existing="$(kreadconfig6 --file kwinrulesrc --group General --key rules)"

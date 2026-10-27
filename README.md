@@ -67,7 +67,7 @@ Every script is safe to re-run.
 | Bar widget "dwm tags" (desktops as icons + window title) | `plasmoids/org.dotfiles.dwmtags/` | copied to `~/.local/share/plasma/plasmoids/` |
 | Bar widget "dwm status" (cpu, vol, mem, clock, now playing) | `plasmoids/org.dotfiles.dwmstatus/` | copied to `~/.local/share/plasma/plasmoids/`; needs `playerctl` (Fedora repo) |
 | Panel Colorizer 8.0.0 (flat `#16181c` bar) | `scripts/install-panel-colorizer.sh` (pinned + sha256), settings in `scripts/bar.js` | `~/.local/share/plasma/plasmoids/luisbocanegra.panel.colorizer/` |
-| 5 desktops: term, web, chat, music, mon | `scripts/kde-apply.sh` | KWin (`[Desktops]` in `~/.config/kwinrc`) |
+| 4 desktops: term, web, chat, music; **each screen switches on its own** (`[Windows] PerOutputVirtualDesktops`) | `scripts/kde-apply.sh` | KWin (`[Desktops]`, `[Windows]` in `~/.config/kwinrc`) |
 | kitty (terminal; default in KDE) | `kitty/.config/kitty/kitty.conf` | symlinked |
 | fish (only inside kitty; login shell stays bash) | `fish/.config/fish/config.fish`, `functions/fish_prompt.fish` | symlinked; fish keeps its own `fish_variables` next to them |
 | btop theme + settings | `btop/.config/btop/themes/gruvbox-orange.theme`, `btop.conf` | symlinked; btop writes setting changes from its menu through the link into the repo |
@@ -76,10 +76,10 @@ Every script is safe to re-run.
 | pipes.sh (pinned commit + sha256) | `scripts/install-pipes.sh`; palette flags in `bin/.local/bin/pipes` | `~/.local/bin/pipes.sh`, `~/.local/bin/pipes` (symlinked) |
 | Zen theme (Twilight 1.24t) | `browsers/zen/userChrome.css`, `browsers/zen/user.js` | symlinked into the Zen profile by `scripts/link-browsers.sh` |
 | Firefox theme (158) | `browsers/firefox/userChrome.css`, `browsers/firefox/user.js` | symlinked into the Firefox profile by `scripts/link-browsers.sh` |
-| Desktop keys Meta+1–5 / Meta+Shift+1–5 | `scripts/kde-apply.sh` (Phase 7) | KWin shortcuts |
-| Window rules: browsers → web, Discord → chat, Spotify → music, monitor-* → mon | `scripts/kde-apply.sh` (`rule`) | `~/.config/kwinrulesrc` (groups `rice-*`) |
+| Desktop keys Meta+1–4 / Meta+Shift+1–4 | `scripts/kde-apply.sh` (Phase 7) | KWin shortcuts |
+| Window rules: browsers → web, Discord → chat, Spotify → music, monitor-* and codewall → term | `scripts/kde-apply.sh` (`rule`) | `~/.config/kwinrulesrc` (groups `rice-*`) |
 | `codewall`: your repos' code typing itself out, on "term" at login | `bin/.local/bin/codewall`, repo list `codewall/.config/codewall/repos`, autostart `codewall/.config/autostart/codewall.desktop`, `scripts/codewall-sync.sh` | symlinked; gh: repos cloned code-only into `~/.cache/codewall` |
-| `monitor` launcher (btop + cava + pipes on "mon") | `bin/.local/bin/monitor`, `bin/.local/share/applications/monitor.desktop` | symlinked; "Monitor" in KRunner |
+| `monitor` (btop + cava + pipes on the **right screen** of term), also at login | `bin/.local/bin/monitor`, `bin/.local/bin/kwin-send-to-output`, `autostart/.config/autostart/monitor.desktop`, `bin/.local/share/applications/monitor.desktop` | symlinked; "Monitor" in KRunner |
 | Spotify theme "GruvboxOrange" (spicetify 2.46.4, **Flatpak** Spotify) | `spicetify/.config/spicetify/Themes/GruvboxOrange/`, `scripts/install-spicetify.sh`, `scripts/spicetify-apply.sh` | theme symlinked; spicetify patches the Flatpak's Spotify files |
 
 Fedora packages for Phase 5: `sudo dnf install kitty fish btop cava playerctl`. Then `stow kitty fish btop cava fastfetch bin`.
@@ -136,17 +136,20 @@ KDE shortcuts moved to make room:
 
 Meta+Shift+Left/Right (move window to the previous/next screen) are unchanged.
 
-Desktops (dwm tags): 1 term, 2 web, 3 chat, 4 music, 5 mon.
+Desktops (dwm tags): 1 term, 2 web, 3 chat, 4 music. **Each screen has its own current desktop**, like dwm's per-monitor tags. Meta+N switches the screen that has focus, so the right screen can stay on term (the monitor tiles) while the left goes to web. Desktop 1 is split: terminals and codewall on the left screen, monitor tiles on the right.
 
 | Keys | Action |
 |---|---|
-| Meta+1…5 (or Ctrl+F1…F4) | go to desktop 1…5 |
-| Meta+Shift+1…5 | send the focused window to desktop 1…5 |
+| Meta+1…4 (or Ctrl+F1…F4) | go to desktop 1…4 on the focused screen |
+| Meta+Shift+1…4 | send the focused window to desktop 1…4 |
+| Meta+Shift+Left/Right | send the focused window to the other screen |
 
 | Bar / launcher | Action |
 |---|---|
-| tap Meta, type `monitor` | open the monitor desktop: btop (left), cava and pipes (right) |
+| tap Meta, type `monitor` | open the monitor tiles on the right screen (also runs at login) |
 | tap Meta, type `codewall` | reopen the codewall tile (it also starts at login, on term) |
+
+**Screens by name:** KWin's window rules can only target a screen by its position, and that shifts if the TV on HDMI-A-1 is plugged in. So `monitor` uses `kwin-send-to-output DP-2 <classes>...`, which loads a one-shot KWin script that moves the windows to the screen *named* DP-2. The script loads from a fresh folder as `main.qml`, because KWin caches scripts by path and Qt rejects hyphenated QML file names.
 
 **codewall:**
 - **Which repos:** edit `~/.config/codewall/repos`. Each line is a local path, or `gh:owner/repo` followed by `./scripts/codewall-sync.sh`.

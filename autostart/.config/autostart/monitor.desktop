@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Monitor tiles
+Comment=btop, cava and pipes on the right screen of desktop 1 (bin/monitor)
+Exec=monitor
+Icon=utilities-system-monitor
+Terminal=false

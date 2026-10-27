@@ -2,6 +2,7 @@
     dwm-style tags: one Nerd Font icon per virtual desktop, then the focused window's title.
     Current desktop = orange block, desktop with windows = cream icon, empty = muted icon.
     Occupied/title only count windows on this bar's screen, like dwm's per-monitor tags.
+    With KWin's per-screen desktops on, each bar shows its own screen's current desktop.
 */
 import QtQuick
 import QtQuick.Layouts
@@ -21,9 +22,9 @@ PlasmoidItem {
     readonly property string fontFamily: "JetBrainsMono Nerd Font"
     readonly property int fontSize: 13
 
-    // Desktop order: terminal, browser, chat, music, monitor (Font Awesome glyphs in the Nerd Font).
+    // Desktop order: terminal, browser, chat, music (Font Awesome glyphs in the Nerd Font).
     // Desktops past the end of this list show their number instead.
-    readonly property var icons: ["", "", "", "", ""]
+    readonly property var icons: ["", "", "", ""]
 
     property var occupied: ({}) // desktop id -> true
     property string title: ""

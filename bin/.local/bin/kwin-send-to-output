@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# kwin-send-to-output <output name> <window class>...
+# Moves windows with these classes to a screen by connector name (e.g. DP-2), in the order given.
+# KWin's own window rules address screens by position, which shifts when a screen (like the
+# TV on HDMI-A-1) is plugged in; names don't. Works by loading a one-shot KWin script that
+# waits (up to 10 s) for all the windows to exist, which matters at login.
+set -euo pipefail
+(($# >= 2)) || { echo "usage: $0 <output> <class>..." >&2; exit 2; }
+
+output="$1"; shift
+classes=$(printf '"%s",' "$@")
+tag="kwin-send-to-output-$$"
+# A fresh folder per run, file always named main.qml: KWin caches QML by path, and Qt rejects
+# hyphenated QML file names ("File name case mismatch").
+dir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/kwin-send-to-output.XXXXXX")
+trap 'rm -rf "$dir"' EXIT
+
+cat >"$dir/main.qml" <<EOF
+import QtQuick
+import org.kde.kwin
+
+Item {
+    readonly property var classes: [${classes%,}]
+    property int tries: 0
+
+    Timer {
+        interval: 250
+        repeat: true
+        running: true
+        triggeredOnStart: true
+        onTriggered: {
+            const target = Workspace.screens.find(o => o.name === "$output");
+            const found = parent.classes.map(c => Workspace.windows.find(w => w.normalWindow && w.resourceClass === c));
+            if (!found.every(Boolean) && ++parent.tries < 40) return; // not all open yet
+            running = false;
+            if (!target) {
+                console.warn("$tag: no screen named $output");
+                return;
+            }
+            for (const w of found) {
+                if (w) Workspace.sendClientToScreen(w, target);
+            }
+            console.warn("$tag: done, moved " + found.filter(Boolean).length + " of " + found.length);
+        }
+    }
+}
+EOF
+
+call() { busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting "$@"; }
+start=$(date '+%Y-%m-%d %H:%M:%S')
+id=$(call loadDeclarativeScript ss "$dir/main.qml" "$tag" | awk '{print $2}')
+busctl --user call org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script run >/dev/null
+
+# Wait for the script's report (or a load error) in KWin's log, then unload it.
+result=""
+for _ in $(seq 1 24); do
+    result=$(journalctl --user --since "$start" -o cat | grep -E "$tag: |$dir/main.qml" || true)
+    [[ -n "$result" ]] && break
+    sleep 0.5
+done
+call unloadScript s "$tag" >/dev/null
+echo "${result:-$tag: no report from KWin}"
+[[ "$result" == *": done"* ]]

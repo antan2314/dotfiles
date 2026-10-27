@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# The monitor desktop: btop large on the left, cava and pipes stacked on the right.
-# Krohnkite adds new windows last, so the first one opened becomes the master (left).
-# Each kitty gets class monitor-<prog>; a KWin rule (kde-apply.sh) keeps those on "mon".
+# The monitor tiles: btop large on the left, cava and pipes stacked on the right, on the right
+# screen of desktop 1 (term). Terminals and codewall use the left screen.
+# Krohnkite adds new windows last, so the first window to arrive on a screen becomes the master.
 set -euo pipefail
 
-vdm=(org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager)
-mon=$(busctl --user get-property "${vdm[@]}" desktops | grep -o '"[0-9a-f-]\{36\}" "mon"' | cut -d'"' -f2)
-busctl --user set-property "${vdm[@]}" current s "$mon"
+screen=DP-2 # right monitor (connector name; see kscreen-doctor -o)
 
 for prog in btop cava pipes; do
     kitty --class "monitor-$prog" "$prog" &
-    sleep 0.5 # let Krohnkite place each window before the next, so the order holds
 done
+# Waits until all three windows exist, then moves them in this order (btop first = master).
+kwin-send-to-output "$screen" monitor-btop monitor-cava monitor-pipes
