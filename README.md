@@ -34,6 +34,9 @@ stow kde-colors wallpaper
 | Wallpaper | `wallpaper/.local/share/wallpapers/gruv.jpg` | symlinked; applied by `scripts/kde-apply.sh` |
 | Krohnkite 0.9.10.0 (tiling) | `scripts/install-krohnkite.sh` (pinned + sha256), settings in `scripts/kde-apply.sh` | `~/.local/share/kwin/scripts/krohnkite/`, `[Script-krohnkite]` in `~/.config/kwinrc` |
 | Global shortcut changes | `scripts/kde-apply.sh` (`set_keys`) | held by KWin, saved to `~/.config/kglobalshortcutsrc` |
+| Window borders: Aurorae theme "GruvboxOrange" (2px, no title bar) | `kde-decoration/.local/share/aurorae/themes/GruvboxOrange/` | symlinked; selected in `[org.kde.kdecoration2]` of `~/.config/kwinrc` by `scripts/kde-apply.sh` |
+
+With no title bar: **Meta+drag** moves a floating window, **Meta+right-drag** resizes it. Maximized and monocle windows have no frame.
 
 Krohnkite moved from GitHub (`anametologin/krohnkite`, archived Dec 2025) to [Codeberg](https://codeberg.org/anametologin/Krohnkite).
 
@@ -45,7 +48,7 @@ Krohnkite (dwm-style). Layouts: tile (default), monocle, floating.
 |---|---|
 | Meta+J / Meta+K | focus down / up (next / previous in the stack) |
 | Meta+H / Meta+L | focus left / right |
-| Meta+Shift+J/K/H/L | move the window down / up / left / right |
+| Meta+Shift+J/K/H/L or Meta+Arrows | move the window down / up / left / right (crosses to the other screen at the edge) |
 | Meta+Ctrl+H/L | shrink / grow width (master area) |
 | Meta+Ctrl+J/K | grow / shrink height |
 | Meta+Return | make the focused window the master |
@@ -62,6 +65,9 @@ KDE shortcuts moved to make room:
 | Lock screen | Meta+L | Meta+Esc (and the Screensaver key) |
 | Peek at desktop | Meta+D | Meta+Shift+D |
 | KWin Tiles Editor | Meta+T | unbound (fights Krohnkite) |
+| KWin Quick Tile left/right/up/down | Meta+Arrows | unbound (KWin moved the window, Krohnkite snapped it back) |
+
+Meta+Shift+Left/Right (move window to the previous/next screen) are unchanged.
 
 ## Rollback
 
@@ -81,10 +87,15 @@ If the desktop breaks:
    $k kwin KrohnkiteFocusRight "" "" 0
    $k kwin KrohnkiteDecrease "" "" 0
    $k kwin KrohnkiteTileLayout "" "" 0
+   for a in Left Right Up Down; do $k kwin KrohnkiteShift$a "" "" 0; done
    # Put the originals back
    $k ksmserver "Lock Session" "" "" 2 4 268435532 0 0 0 4 16777402 0 0 0   # Meta+L, Screensaver
    $k kwin "Show Desktop" "" "" 1 4 268435524 0 0 0                        # Meta+D
    $k kwin "Edit Tiles" "" "" 1 4 268435540 0 0 0                          # Meta+T
+   $k kwin "Window Quick Tile Left" "" "" 1 4 285212690 0 0 0              # Meta+Left
+   $k kwin "Window Quick Tile Right" "" "" 1 4 285212692 0 0 0             # Meta+Right
+   $k kwin "Window Quick Tile Top" "" "" 1 4 285212691 0 0 0               # Meta+Up
+   $k kwin "Window Quick Tile Bottom" "" "" 1 4 285212693 0 0 0            # Meta+Down
    ```
 2. **Remove any Stow symlinks** that point into this repo (`stow -D <package>` for each package).
 3. **Restore the backed-up files** over the current ones:
@@ -95,6 +106,9 @@ If the desktop breaks:
    ```sh
    plasma-apply-colorscheme nordicbluish
    plasma-apply-desktoptheme Nordic-darker-solid
+   # Window decoration: drop our overrides so the Nordic defaults in ~/.config/kdedefaults/kwinrc apply again
+   for key in theme BorderSize BorderSizeAuto; do kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key $key --delete; done
+   qdbus-qt6 org.kde.KWin /KWin reconfigure
    ```
 5. **Restart the shell**:
    ```sh

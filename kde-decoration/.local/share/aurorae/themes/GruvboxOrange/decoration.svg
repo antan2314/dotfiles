@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Aurorae decoration: a 2px frame and nothing else (no title bar, no buttons).
+
+  KDE draws the frame as a "9-slice": four corners, four edges and a center, looked up by id
+  (<prefix>-topleft, <prefix>-top, ...). Corners stay fixed size, edges stretch along the
+  window, and the center sits behind the window content. Each piece here is 2x2 px, so the
+  border is 2px thick. "decoration" is the focused window, "decoration-inactive" the rest.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="6" height="14" viewBox="0 0 6 14">
+  <!-- focused: accent orange #f39a4b -->
+  <g fill="#f39a4b">
+    <rect id="decoration-topleft"     x="0" y="0" width="2" height="2"/>
+    <rect id="decoration-top"         x="2" y="0" width="2" height="2"/>
+    <rect id="decoration-topright"    x="4" y="0" width="2" height="2"/>
+    <rect id="decoration-left"        x="0" y="2" width="2" height="2"/>
+    <rect id="decoration-right"       x="4" y="2" width="2" height="2"/>
+    <rect id="decoration-bottomleft"  x="0" y="4" width="2" height="2"/>
+    <rect id="decoration-bottom"      x="2" y="4" width="2" height="2"/>
+    <rect id="decoration-bottomright" x="4" y="4" width="2" height="2"/>
+  </g>
+  <rect id="decoration-center" x="2" y="2" width="2" height="2" fill="#1b1d22" fill-opacity="0"/>
+
+  <!-- unfocused: inactive border #3a3d44 -->
+  <g fill="#3a3d44">
+    <rect id="decoration-inactive-topleft"     x="0" y="8"  width="2" height="2"/>
+    <rect id="decoration-inactive-top"         x="2" y="8"  width="2" height="2"/>
+    <rect id="decoration-inactive-topright"    x="4" y="8"  width="2" height="2"/>
+    <rect id="decoration-inactive-left"        x="0" y="10" width="2" height="2"/>
+    <rect id="decoration-inactive-right"       x="4" y="10" width="2" height="2"/>
+    <rect id="decoration-inactive-bottomleft"  x="0" y="12" width="2" height="2"/>
+    <rect id="decoration-inactive-bottom"      x="2" y="12" width="2" height="2"/>
+    <rect id="decoration-inactive-bottomright" x="4" y="12" width="2" height="2"/>
+  </g>
+  <rect id="decoration-inactive-center" x="2" y="10" width="2" height="2" fill="#1b1d22" fill-opacity="0"/>
+</svg>

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Gruvbox Orange Border
+Comment=2px border, no title bar. Orange when focused.
+X-KDE-PluginInfo-Author=Tony
+X-KDE-PluginInfo-License=MIT
+X-KDE-PluginInfo-Name=GruvboxOrange
+X-KDE-PluginInfo-Version=1.0
+X-KDE-PluginInfo-EnabledByDefault=true

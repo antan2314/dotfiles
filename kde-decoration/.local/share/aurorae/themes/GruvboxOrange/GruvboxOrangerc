@@ -1,0 +1,38 @@
+# Read by Aurorae's v2 engine (KWin 6.7). Top border = TitleHeight + TitleEdgeTop + TitleEdgeBottom,
+# where TitleHeight is the larger of TitleHeight and ButtonHeight + ButtonMarginTop.
+# So 0 + 2 + 0 gives a 2px top edge and no title bar.
+# Side/bottom borders are clamped by System Settings' "Border size": Tiny allows 1-4px.
+
+[General]
+ActiveTextColor=212,190,152
+InactiveTextColor=124,111,100
+Animation=0
+DecorationPosition=0
+
+[Layout]
+BorderLeft=2
+BorderRight=2
+BorderBottom=2
+TitleHeight=0
+TitleEdgeTop=2
+TitleEdgeBottom=0
+TitleEdgeLeft=0
+TitleEdgeRight=0
+TitleBorderLeft=0
+TitleBorderRight=0
+# Maximized windows (and monocle) get no frame at all.
+TitleEdgeTopMaximized=0
+TitleEdgeBottomMaximized=0
+TitleEdgeLeftMaximized=0
+TitleEdgeRightMaximized=0
+# No buttons: zero size, and the theme ships no button SVGs.
+ButtonWidth=0
+ButtonHeight=0
+ButtonSpacing=0
+ButtonMarginTop=0
+ButtonMarginTopMaximized=0
+ExplicitButtonSpacer=0
+PaddingLeft=0
+PaddingRight=0
+PaddingTop=0
+PaddingBottom=0
