@@ -45,6 +45,9 @@ stow kde-colors wallpaper kde-decoration kitty fish btop cava fastfetch bin spic
 # 5. Spotify (Flatpak). Open it once and log in, then:
 sudo sh -c 'D=/var/lib/flatpak/app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify; chmod a+wr "$D" && chmod -R a+wr "$D/Apps"'
 ./scripts/spicetify-apply.sh
+
+# 6. Login screen (runs as root; SDDM can't read your home folder, so it copies what it needs)
+sudo ./scripts/sddm-apply.sh
 ```
 
 Every script is safe to re-run.
@@ -59,6 +62,9 @@ Every script is safe to re-run.
 | Color scheme "Gruvbox Orange" | `kde-colors/.local/share/color-schemes/GruvboxOrange.colors` | symlinked; applied by `scripts/kde-apply.sh` |
 | Plasma style "default" (Breeze, follows the color scheme) | `scripts/kde-apply.sh` | `~/.config/plasmarc` |
 | Wallpaper | `wallpaper/.local/share/wallpapers/gruv.jpg` | symlinked; applied by `scripts/kde-apply.sh` |
+| Lock screen wallpaper (gruv.jpg) | `scripts/kde-apply.sh` | `~/.config/kscreenlockerrc` |
+| Splash screen: none | `scripts/kde-apply.sh` | `~/.config/ksplashrc` |
+| Login screen (SDDM): Breeze theme over gruv.jpg, rice colors | `scripts/sddm-apply.sh` (**sudo**) | `/etc/sddm.conf.d/kde_settings.conf`, `/usr/share/sddm/themes/breeze/theme.conf.user`, `/usr/share/wallpapers/rice/gruv.jpg`, `/var/lib/sddm/.config/` |
 | Krohnkite 0.9.10.0 (tiling) | `scripts/install-krohnkite.sh` (pinned + sha256), settings in `scripts/kde-apply.sh` | `~/.local/share/kwin/scripts/krohnkite/`, `[Script-krohnkite]` in `~/.config/kwinrc` |
 | Global shortcut changes | `scripts/kde-apply.sh` (`set_keys`) | held by KWin, saved to `~/.config/kglobalshortcutsrc` |
 | Window borders: Aurorae theme "GruvboxOrange" (2px, no title bar) | `kde-decoration/.local/share/aurorae/themes/GruvboxOrange/` | symlinked; selected in `[org.kde.kdecoration2]` of `~/.config/kwinrc` by `scripts/kde-apply.sh` |
@@ -224,6 +230,12 @@ If the desktop breaks:
 If Plasma won't draw a desktop at all, switch to a text console with Ctrl+Alt+F3, log in, and run steps 1–3 there. Then reboot.
 
 The old wallpaper (`Utterly-Nord`) is recorded in the backed-up `plasma-org.kde.plasma.desktop-appletsrc`, so step 3 brings it back.
+
+**Login screen (SDDM):** `sddm-apply.sh` saved the originals it replaced in `~/rice-backup-2026-10-27/system/`, laid out from `/`. To go back to Nordic:
+```sh
+sudo kwriteconfig6 --file /etc/sddm.conf.d/kde_settings.conf --group Theme --key Current Nordic-Plasma-6
+sudo rm -f /usr/share/sddm/themes/breeze/theme.conf.user   # didn't exist before
+```
 
 **Browsers and Spotify:**
 - Delete the `user.js` and `chrome/userChrome.css` symlinks in each browser profile. Prefs that `user.js` already set stay in `prefs.js`, so also reset them in `about:config`: `toolkit.legacyUserProfileCustomizations.stylesheets`, plus `zen.theme.*` in Zen.

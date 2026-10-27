@@ -15,6 +15,18 @@ plasma-apply-colorscheme GruvboxOrange
 
 plasma-apply-wallpaperimage "$HOME/.local/share/wallpapers/gruv.jpg"
 
+# Lock screen: same wallpaper. Its layout is Plasma's standard one (Nordic-darker ships none),
+# which follows the color scheme. The greeter runs as you, so it can read the dotfiles link.
+for key in Image PreviewImage; do
+    kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General \
+        --key "$key" "file://$HOME/.local/share/wallpapers/gruv.jpg"
+done
+
+# No splash screen after login (it was Nordic's): straight to the desktop.
+kwriteconfig6 --file ksplashrc --group KSplash --key Engine none
+kwriteconfig6 --file ksplashrc --group KSplash --key Theme None
+# The login screen (SDDM) needs root: see scripts/sddm-apply.sh.
+
 # --- Phase 2: Krohnkite tiling (run scripts/install-krohnkite.sh first) ---
 
 # Global shortcuts live inside KWin on Wayland, so editing kglobalshortcutsrc directly
