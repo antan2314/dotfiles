@@ -20,9 +20,15 @@ Stow targets the parent directory by default (`~`), so these commands need no ex
 
 ```sh
 cd ~/dotfiles
-stow kde-colors wallpaper
+stow kde-colors wallpaper kde-decoration
+./scripts/install-krohnkite.sh
+./scripts/install-panel-colorizer.sh
+./scripts/install-widgets.sh
 ./scripts/kde-apply.sh
+./scripts/bar.sh            # removes all other panels; --keep-bottom keeps bottom ones
 ```
+
+**Plasma widgets are a second exception.** Plasma refuses widget files that are symlinks pointing outside the widget's folder ("Path traversal attempt detected"). So the bar widgets in `plasmoids/` are installed as copies by `scripts/install-widgets.sh`. After editing one, re-run that script and then `scripts/bar.sh`.
 
 ## Components
 
@@ -35,6 +41,14 @@ stow kde-colors wallpaper
 | Krohnkite 0.9.10.0 (tiling) | `scripts/install-krohnkite.sh` (pinned + sha256), settings in `scripts/kde-apply.sh` | `~/.local/share/kwin/scripts/krohnkite/`, `[Script-krohnkite]` in `~/.config/kwinrc` |
 | Global shortcut changes | `scripts/kde-apply.sh` (`set_keys`) | held by KWin, saved to `~/.config/kglobalshortcutsrc` |
 | Window borders: Aurorae theme "GruvboxOrange" (2px, no title bar) | `kde-decoration/.local/share/aurorae/themes/GruvboxOrange/` | symlinked; selected in `[org.kde.kdecoration2]` of `~/.config/kwinrc` by `scripts/kde-apply.sh` |
+
+| Top bar (24px, both screens, tray on the main one) | `scripts/bar.js`, run by `scripts/bar.sh` | panels in `~/.config/plasma-org.kde.plasma.desktop-appletsrc` |
+| Bar widget "dwm tags" (desktops as icons + window title) | `plasmoids/org.dotfiles.dwmtags/` | copied to `~/.local/share/plasma/plasmoids/` |
+| Bar widget "dwm status" (cpu, vol, mem, clock, now playing) | `plasmoids/org.dotfiles.dwmstatus/` | copied to `~/.local/share/plasma/plasmoids/`; needs `playerctl` (Fedora repo) |
+| Panel Colorizer 8.0.0 (flat `#16181c` bar) | `scripts/install-panel-colorizer.sh` (pinned + sha256), settings in `scripts/bar.js` | `~/.local/share/plasma/plasmoids/luisbocanegra.panel.colorizer/` |
+| 5 desktops: term, web, chat, music, mon | `scripts/kde-apply.sh` | KWin (`[Desktops]` in `~/.config/kwinrc`) |
+
+The tray shows only notifications and network. Everything else is behind its `^` arrow; the list is `trayHidden` in `scripts/bar.js`. A new app's tray icon shows until its id is added there.
 
 With no title bar: **Meta+drag** moves a floating window, **Meta+right-drag** resizes it. Maximized and monocle windows have no frame.
 
@@ -69,6 +83,13 @@ KDE shortcuts moved to make room:
 
 Meta+Shift+Left/Right (move window to the previous/next screen) are unchanged.
 
+| Bar / launcher | Action |
+|---|---|
+| tap Meta (or Alt+Space) | KRunner: type an app name, Enter (dwm's dmenu) |
+| click a tag icon | switch to that desktop |
+| scroll / click on `vol` | change volume / mute |
+| click / right-click the song | play-pause / next |
+
 ## Rollback
 
 Backups of the original configs are in `~/rice-backup-2026-10-27/`, which mirrors the layout of `$HOME`.
@@ -98,10 +119,14 @@ If the desktop breaks:
    $k kwin "Window Quick Tile Bottom" "" "" 1 4 285212693 0 0 0            # Meta+Down
    ```
 2. **Remove any Stow symlinks** that point into this repo (`stow -D <package>` for each package).
-3. **Restore the backed-up files** over the current ones:
+3. **Restore the backed-up files** over the current ones. Stop Plasma first, or it may save its current panels over the restored layout when it quits:
    ```sh
+   systemctl --user stop plasma-plasmashell.service
    cp -a ~/rice-backup-2026-10-27/. ~/
+   kwriteconfig6 --file kwinrc --group ModifierOnlyShortcuts --key Meta --delete   # Meta opens the launcher again
+   systemctl --user start plasma-plasmashell.service
    ```
+   That brings back the old panels. The bar widgets and Panel Colorizer stay installed but unused. Remove them with `kpackagetool6 -t Plasma/Applet -r <id>` if you like.
 4. **Re-apply the old theme** so the running session picks it up (restored files alone don't always reload):
    ```sh
    plasma-apply-colorscheme nordicbluish
@@ -110,12 +135,8 @@ If the desktop breaks:
    for key in theme BorderSize BorderSizeAuto; do kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key $key --delete; done
    qdbus-qt6 org.kde.KWin /KWin reconfigure
    ```
-5. **Restart the shell**:
-   ```sh
-   systemctl --user restart plasma-plasmashell.service
-   ```
-6. Log out and back in if KWin settings (borders, gaps) still look wrong.
+5. Log out and back in if KWin settings (borders, gaps, desktops) still look wrong.
 
 If Plasma won't draw a desktop at all, switch to a text console with Ctrl+Alt+F3, log in, and run steps 1–3 there. Then reboot.
 
-The old wallpaper (`Utterly-Nord`) is recorded in the backed-up `plasma-org.kde.plasma.desktop-appletsrc`, so step 3 plus the restart in step 5 brings it back.
+The old wallpaper (`Utterly-Nord`) is recorded in the backed-up `plasma-org.kde.plasma.desktop-appletsrc`, so step 3 brings it back.
