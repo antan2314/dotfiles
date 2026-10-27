@@ -157,6 +157,8 @@ Desktops (dwm tags): 1 term, 2 web, 3 chat, 4 music. **Each screen has its own c
 
 **Screens by name:** KWin's window rules can only target a screen by its position, and that shifts if the TV on HDMI-A-1 is plugged in. So `monitor` uses `kwin-send-to-output DP-2 <classes>...`, which loads a one-shot KWin script that moves the windows to the screen *named* DP-2. The script loads from a fresh folder as `main.qml`, because KWin caches scripts by path and Qt rejects hyphenated QML file names.
 
+**Autostart needs full paths:** Plasma starts login apps through systemd, which checks each entry's `Exec` program against its own PATH. That PATH lacks `~/.local/bin`, so a bare `Exec=monitor` is skipped with "Exec binary 'monitor' does not exist" (see `journalctl --user -b | grep autostart`). `monitor.desktop` runs `sh -c "exec ~/.local/bin/monitor"`, and `sh` expands the `~`. Desktop files don't expand `~` or `$HOME` themselves, and a `\$HOME` escape reaches `sh` still escaped. Codewall's entry is fine because it starts with `kitty`, which is in `/usr/bin`.
+
 **codewall:**
 - **Which repos:** edit `~/.config/codewall/repos`. Each line is a local path, or `gh:owner/repo` followed by `./scripts/codewall-sync.sh`.
 - **How it picks:** a repo first, then a file in it, so a big repo like tailscale doesn't crowd out the small ones.
