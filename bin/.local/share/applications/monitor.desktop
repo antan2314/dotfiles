@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Monitor
+Comment=btop, cava and pipes tiled on the mon desktop
+Icon=utilities-system-monitor
+Exec=monitor
+Terminal=false
+Categories=System;Monitor;

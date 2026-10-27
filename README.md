@@ -18,15 +18,36 @@ Stow targets the parent directory by default (`~`), so these commands need no ex
 
 **The exception is KDE's own rc files** (`kwinrc`, `kdeglobals`, the panel config). KDE rewrites them every time you change a setting, and that rewrite replaces a symlink with a regular file. So instead of symlinking them, this repo keeps scripts that apply the settings with `kwriteconfig6` and Plasma's scripting API. `scripts/` is **not** a Stow package. Run its scripts directly:
 
+### Setting it up from scratch
+
 ```sh
+# 1. Packages (Fedora repos) and the font
+sudo dnf install stow kitty fish btop cava playerctl          # fastfetch ships with Fedora KDE
+#    JetBrains Mono Nerd Font: unpack JetBrainsMono.tar.xz from the Nerd Fonts releases
+#    into ~/.local/share/fonts/JetBrainsMonoNerdFont/, then: fc-cache -f
+
+# 2. Link the config packages
 cd ~/dotfiles
-stow kde-colors wallpaper kde-decoration
+stow kde-colors wallpaper kde-decoration kitty fish btop cava fastfetch bin spicetify
+
+# 3. Things that are downloaded (each pinned to a version + sha256)
 ./scripts/install-krohnkite.sh
 ./scripts/install-panel-colorizer.sh
-./scripts/install-widgets.sh
-./scripts/kde-apply.sh
-./scripts/bar.sh            # removes all other panels; --keep-bottom keeps bottom ones
+./scripts/install-pipes.sh
+./scripts/install-spicetify.sh
+./scripts/install-widgets.sh       # the bar widgets in plasmoids/ (copied, see below)
+
+# 4. KDE settings, the bar, the browsers
+./scripts/kde-apply.sh             # colors, tiling, borders, desktops, all shortcuts, window rules
+./scripts/bar.sh                   # replaces ALL panels; --keep-bottom keeps bottom ones
+./scripts/link-browsers.sh         # then restart Zen and Firefox
+
+# 5. Spotify (Flatpak). Open it once and log in, then:
+sudo sh -c 'D=/var/lib/flatpak/app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify; chmod a+wr "$D" && chmod -R a+wr "$D/Apps"'
+./scripts/spicetify-apply.sh
 ```
+
+Every script is safe to re-run.
 
 **Plasma widgets are a second exception.** Plasma refuses widget files that are symlinks pointing outside the widget's folder ("Path traversal attempt detected"). So the bar widgets in `plasmoids/` are installed as copies by `scripts/install-widgets.sh`. After editing one, re-run that script and then `scripts/bar.sh`.
 
@@ -55,6 +76,9 @@ stow kde-colors wallpaper kde-decoration
 | pipes.sh (pinned commit + sha256) | `scripts/install-pipes.sh`; palette flags in `bin/.local/bin/pipes` | `~/.local/bin/pipes.sh`, `~/.local/bin/pipes` (symlinked) |
 | Zen theme (Twilight 1.24t) | `browsers/zen/userChrome.css`, `browsers/zen/user.js` | symlinked into the Zen profile by `scripts/link-browsers.sh` |
 | Firefox theme (158) | `browsers/firefox/userChrome.css`, `browsers/firefox/user.js` | symlinked into the Firefox profile by `scripts/link-browsers.sh` |
+| Desktop keys Meta+1–5 / Meta+Shift+1–5 | `scripts/kde-apply.sh` (Phase 7) | KWin shortcuts |
+| Window rules: browsers → web, Discord → chat, Spotify → music, monitor-* → mon | `scripts/kde-apply.sh` (`rule`) | `~/.config/kwinrulesrc` (groups `rice-*`) |
+| `monitor` launcher (btop + cava + pipes on "mon") | `bin/.local/bin/monitor`, `bin/.local/share/applications/monitor.desktop` | symlinked; "Monitor" in KRunner |
 | Spotify theme "GruvboxOrange" (spicetify 2.46.4, **Flatpak** Spotify) | `spicetify/.config/spicetify/Themes/GruvboxOrange/`, `scripts/install-spicetify.sh`, `scripts/spicetify-apply.sh` | theme symlinked; spicetify patches the Flatpak's Spotify files |
 
 Fedora packages for Phase 5: `sudo dnf install kitty fish btop cava playerctl`. Then `stow kitty fish btop cava fastfetch bin`.
@@ -111,8 +135,16 @@ KDE shortcuts moved to make room:
 
 Meta+Shift+Left/Right (move window to the previous/next screen) are unchanged.
 
+Desktops (dwm tags): 1 term, 2 web, 3 chat, 4 music, 5 mon.
+
+| Keys | Action |
+|---|---|
+| Meta+1…5 (or Ctrl+F1…F4) | go to desktop 1…5 |
+| Meta+Shift+1…5 | send the focused window to desktop 1…5 |
+
 | Bar / launcher | Action |
 |---|---|
+| tap Meta, type `monitor` | open the monitor desktop: btop (left), cava and pipes (right) |
 | Meta+Shift+Return or Ctrl+Alt+T | open kitty (Konsole no longer has Ctrl+Alt+T) |
 | tap Meta (or Alt+Space, Alt+F2) | KRunner: type an app name, Enter (dwm's dmenu). In Plasma 6.7 a Meta tap is a normal global shortcut (on KRunner's `_launch`), not kwinrc's old `[ModifierOnlyShortcuts]` |
 | click a tag icon | switch to that desktop |
@@ -148,6 +180,13 @@ If the desktop breaks:
    $k kwin "Window Quick Tile Bottom" "" "" 1 4 285212693 0 0 0            # Meta+Down
    $k kitty.desktop _launch "" "" 0
    $k org.kde.konsole.desktop _launch "" "" 1 4 201326676 0 0 0            # Ctrl+Alt+T back to Konsole
+   # Desktop keys: Meta+1..5 back to the (old) task manager; switching keeps only Ctrl+F1..F4
+   for n in 1 2 3 4 5; do
+     $k kwin "Window to Desktop $n" "" "" 0
+     $k plasmashell "activate task manager entry $n" "" "" 1 4 $((0x10000030 + n)) 0 0 0
+   done
+   for n in 1 2 3 4; do $k kwin "Switch to Desktop $n" "" "" 1 4 $((0x05000030 + n - 1)) 0 0 0; done
+   $k kwin "Switch to Desktop 5" "" "" 0
    # Meta tap back to the app launcher; KRunner keeps Alt+Space, Alt+F2, Search
    $k org.kde.krunner.desktop _launch "" "" 3 4 134217760 0 0 0 4 150994993 0 0 0 4 16777362 0 0 0
    $k plasmashell "activate application launcher" "" "" 2 4 16777250 0 0 0 4 150994992 0 0 0   # Meta, Alt+F1

@@ -108,4 +108,48 @@ busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel setSh
     2  4 $((0x13000004)) 0 0 0  4 $((0x0C000054)) 0 0 0 \
     6 >/dev/null  # Meta+Shift+Return, Ctrl+Alt+T
 
+# --- Phase 7: desktop keys and app rules ---
+
+# dwm: Mod+N shows tag N, Mod+Shift+N sends the focused window there.
+# Meta+1..5 belonged to the old dock's task manager entries; that widget is gone.
+# Shift+digit types a symbol, and KDE may record "Meta+Shift+1" as "Meta+!", so the move keys
+# get both forms (US layout: ! @ # $ %). Digits are 0x31..; F1 is 0x01000030.
+shifted=(0x21 0x40 0x23 0x24 0x25)
+for n in 1 2 3 4 5; do
+    set_keys plasmashell "activate task manager entry $n" 0
+    digit=$((0x30 + n))
+    if ((n <= 4)); then # keep KDE's own Ctrl+F1..F4 as well
+        set_keys kwin "Switch to Desktop $n" 2  4 $((0x10000000 | digit)) 0 0 0  4 $((0x04000000 | (0x01000030 + n - 1))) 0 0 0
+    else
+        set_keys kwin "Switch to Desktop $n" 1  4 $((0x10000000 | digit)) 0 0 0
+    fi
+    set_keys kwin "Window to Desktop $n" 2  4 $((0x12000000 | digit)) 0 0 0  4 $((0x10000000 | ${shifted[n - 1]})) 0 0 0
+done
+
+# Window rules (~/.config/kwinrulesrc): apps open on their desktop. "Apply initially" (3), so
+# you can still move them. Desktop ids differ per machine, so look them up by name.
+desktop_id() { busctl --user get-property "${vdm[@]}" desktops | grep -o "\"[0-9a-f-]\{36\}\" \"$1\"" | cut -d'"' -f2; }
+rule() { # rule <group> <description> <window class regex> <desktop name>
+    local g=(--file kwinrulesrc --group "$1")
+    kwriteconfig6 "${g[@]}" --key Description "$2"
+    kwriteconfig6 "${g[@]}" --key wmclass "$3"
+    kwriteconfig6 "${g[@]}" --key wmclassmatch 3        # 3 = regular expression
+    kwriteconfig6 "${g[@]}" --key wmclasscomplete false # match the class alone
+    kwriteconfig6 "${g[@]}" --key types 1               # normal windows, not dialogs
+    kwriteconfig6 "${g[@]}" --key desktops "$(desktop_id "$4")"
+    kwriteconfig6 "${g[@]}" --key desktopsrule 3        # 3 = apply initially
+}
+rule rice-web "rice: browsers on web" '^(zen-twilight|firefox)$' web
+rule rice-chat "rice: Discord on chat" '^(discord|Discord)$' chat
+rule rice-music "rice: Spotify on music" '^(spotify|Spotify)$' music
+rule rice-monitor "rice: monitor windows on mon" '^monitor-' mon
+# Keep rules made in System Settings; add ours to the list once.
+existing="$(kreadconfig6 --file kwinrulesrc --group General --key rules)"
+IFS=, read -r -a list <<<"$existing"
+for r in rice-web rice-chat rice-music rice-monitor; do
+    [[ ",$existing," == *",$r,"* ]] || list+=("$r")
+done
+kwriteconfig6 --file kwinrulesrc --group General --key rules "$(IFS=,; echo "${list[*]}")"
+kwriteconfig6 --file kwinrulesrc --group General --key count "${#list[@]}"
+
 qdbus-qt6 org.kde.KWin /KWin reconfigure
