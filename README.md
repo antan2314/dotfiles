@@ -64,6 +64,7 @@ Every script is safe to re-run.
 | Wallpaper | `wallpaper/.local/share/wallpapers/gruv.jpg` | symlinked; applied by `scripts/kde-apply.sh` |
 | Lock screen wallpaper (gruv.jpg) | `scripts/kde-apply.sh` | `~/.config/kscreenlockerrc` |
 | Splash screen: none | `scripts/kde-apply.sh` | `~/.config/ksplashrc` |
+| No "Switch User" (it freezes the display with auto-login, see Keybindings) | `scripts/kde-apply.sh` | `~/.config/kdeglobals` `[KDE Action Restrictions]` |
 | Login screen (SDDM): Breeze theme over gruv.jpg, rice colors | `scripts/sddm-apply.sh` (**sudo**) | `/etc/sddm.conf.d/kde_settings.conf`, `/usr/share/sddm/themes/breeze/theme.conf.user`, `/usr/share/wallpapers/rice/gruv.jpg`, `/var/lib/sddm/.config/` |
 | Krohnkite 0.9.10.0 (tiling) | `scripts/install-krohnkite.sh` (pinned + sha256), settings in `scripts/kde-apply.sh` | `~/.local/share/kwin/scripts/krohnkite/`, `[Script-krohnkite]` in `~/.config/kwinrc` |
 | Global shortcut changes | `scripts/kde-apply.sh` (`set_keys`) | held by KWin, saved to `~/.config/kglobalshortcutsrc` |
@@ -154,6 +155,7 @@ Desktops (dwm tags): 1 term, 2 web, 3 chat, 4 music. **Each screen has its own c
 |---|---|
 | tap Meta, type `monitor` | open the monitor tiles on the right screen (also runs at login) |
 | tap Meta, type `codewall` | reopen the codewall tile (it also starts at login, on term) |
+| Ctrl+Alt+Del (or tap Meta, type `log out`) | log out, restart or shut down. The bar has no app menu, and the lock screen only offers Sleep |
 
 **Screens by name:** KWin's window rules can only target a screen by its position, and that shifts if the TV on HDMI-A-1 is plugged in. So `monitor` uses `kwin-send-to-output DP-2 <classes>...`, which loads a one-shot KWin script that moves the windows to the screen *named* DP-2. The script loads from a fresh folder as `main.qml`, because KWin caches scripts by path and Qt rejects hyphenated QML file names.
 

@@ -25,6 +25,10 @@ done
 # No splash screen after login (it was Nordic's): straight to the desktop.
 kwriteconfig6 --file ksplashrc --group KSplash --key Engine none
 kwriteconfig6 --file ksplashrc --group KSplash --key Theme None
+# Hide "Switch User" (lock screen, logout screen, KRunner). This PC has one user, and with
+# auto-login SDDM starts the second login screen on tty1, which your session still holds: it
+# crashes and the display freezes until a hard reset. Plasma checks action/start_new_session.
+kwriteconfig6 --file kdeglobals --group "KDE Action Restrictions" --key action/start_new_session false
 # The login screen (SDDM) needs root: see scripts/sddm-apply.sh.
 
 # --- Phase 2: Krohnkite tiling (run scripts/install-krohnkite.sh first) ---
