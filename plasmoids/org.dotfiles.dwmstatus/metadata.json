@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.dotfiles.dwmstatus",
+        "Name": "dwm status",
+        "Description": "Text status blocks: cpu | vol | mem | clock | now playing",
+        "Icon": "utilities-system-monitor",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [{ "Name": "Tony" }]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.dotfiles.dwmtags",
+        "Name": "dwm tags",
+        "Description": "Virtual desktops as icons, then the focused window's title",
+        "Icon": "view-grid",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [{ "Name": "Tony" }]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

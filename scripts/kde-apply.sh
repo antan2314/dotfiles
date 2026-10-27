@@ -63,4 +63,22 @@ d theme __aurorae__svg__GruvboxOrange
 d BorderSize Tiny
 d BorderSizeAuto false
 
+# --- Phase 4: desktops for the bar's tags, Meta key ---
+
+# Five desktops, one per tag icon in the dwmtags widget. Names show in KRunner/Overview.
+vdm=(org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager)
+names=(term web chat music mon)
+count=$(busctl --user get-property "${vdm[@]}" count | awk '{print $2}')
+for ((i = count; i < ${#names[@]}; i++)); do
+    busctl --user call "${vdm[@]}" createDesktop us "$i" "${names[$i]}"
+done
+# `desktops` prints: a(uss) N  index "id" "name"  index "id" "name" ...
+mapfile -t ids < <(busctl --user get-property "${vdm[@]}" desktops | grep -o '"[0-9a-f-]\{36\}"' | tr -d '"')
+for i in "${!names[@]}"; do
+    busctl --user call "${vdm[@]}" setDesktopName ss "${ids[$i]}" "${names[$i]}"
+done
+
+# Tapping Meta alone opens KRunner (like dwm's dmenu) instead of the app launcher.
+kwriteconfig6 --file kwinrc --group ModifierOnlyShortcuts --key Meta "org.kde.krunner,/App,,toggleDisplay"
+
 qdbus-qt6 org.kde.KWin /KWin reconfigure
