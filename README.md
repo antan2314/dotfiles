@@ -32,6 +32,36 @@ stow kde-colors wallpaper
 | Color scheme "Gruvbox Orange" | `kde-colors/.local/share/color-schemes/GruvboxOrange.colors` | symlinked; applied by `scripts/kde-apply.sh` |
 | Plasma style "default" (Breeze, follows the color scheme) | `scripts/kde-apply.sh` | `~/.config/plasmarc` |
 | Wallpaper | `wallpaper/.local/share/wallpapers/gruv.jpg` | symlinked; applied by `scripts/kde-apply.sh` |
+| Krohnkite 0.9.10.0 (tiling) | `scripts/install-krohnkite.sh` (pinned + sha256), settings in `scripts/kde-apply.sh` | `~/.local/share/kwin/scripts/krohnkite/`, `[Script-krohnkite]` in `~/.config/kwinrc` |
+| Global shortcut changes | `scripts/kde-apply.sh` (`set_keys`) | held by KWin, saved to `~/.config/kglobalshortcutsrc` |
+
+Krohnkite moved from GitHub (`anametologin/krohnkite`, archived Dec 2025) to [Codeberg](https://codeberg.org/anametologin/Krohnkite).
+
+## Keybindings
+
+Krohnkite (dwm-style). Layouts: tile (default), monocle, floating.
+
+| Keys | Action |
+|---|---|
+| Meta+J / Meta+K | focus down / up (next / previous in the stack) |
+| Meta+H / Meta+L | focus left / right |
+| Meta+Shift+J/K/H/L | move the window down / up / left / right |
+| Meta+Ctrl+H/L | shrink / grow width (master area) |
+| Meta+Ctrl+J/K | grow / shrink height |
+| Meta+Return | make the focused window the master |
+| Meta+I / Meta+D | more / fewer windows in the master area |
+| Meta+T / Meta+M | tile layout / monocle layout |
+| Meta+\\ / Meta+\| | next / previous layout |
+| Meta+F | toggle float for this window |
+| Meta+R | rotate the layout |
+
+KDE shortcuts moved to make room:
+
+| Action | Was | Now |
+|---|---|---|
+| Lock screen | Meta+L | Meta+Esc (and the Screensaver key) |
+| Peek at desktop | Meta+D | Meta+Shift+D |
+| KWin Tiles Editor | Meta+T | unbound (fights Krohnkite) |
 
 ## Rollback
 
@@ -43,6 +73,18 @@ If the desktop breaks:
    ```sh
    kwriteconfig6 --file kwinrc --group Plugins --key krohnkiteEnabled false
    qdbus-qt6 org.kde.KWin /KWin reconfigure
+   ```
+   To restore the KDE shortcuts that Phase 2 moved (copying back the `kglobalshortcutsrc` file isn't enough, because KWin holds shortcuts in memory and overwrites the file):
+   ```sh
+   k='busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel setForeignShortcutKeys asa(ai) 4'
+   # Unbind Krohnkite's copies first so the keys are free
+   $k kwin KrohnkiteFocusRight "" "" 0
+   $k kwin KrohnkiteDecrease "" "" 0
+   $k kwin KrohnkiteTileLayout "" "" 0
+   # Put the originals back
+   $k ksmserver "Lock Session" "" "" 2 4 268435532 0 0 0 4 16777402 0 0 0   # Meta+L, Screensaver
+   $k kwin "Show Desktop" "" "" 1 4 268435524 0 0 0                        # Meta+D
+   $k kwin "Edit Tiles" "" "" 1 4 268435540 0 0 0                          # Meta+T
    ```
 2. **Remove any Stow symlinks** that point into this repo (`stow -D <package>` for each package).
 3. **Restore the backed-up files** over the current ones:
