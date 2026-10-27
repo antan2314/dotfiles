@@ -1,0 +1,9 @@
+/* Colors come from color.ini. This file only flattens shapes to match the rest of the rice. */
+
+/* Square cards, buttons and inputs; album art and avatars stay as Spotify draws them. */
+button,
+input,
+[role="button"],
+.main-card-card {
+  border-radius: 0 !important;
+}

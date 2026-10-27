@@ -53,6 +53,9 @@ stow kde-colors wallpaper kde-decoration
 | cava | `cava/.config/cava/config` | symlinked |
 | fastfetch | `fastfetch/.config/fastfetch/config.jsonc` | symlinked |
 | pipes.sh (pinned commit + sha256) | `scripts/install-pipes.sh`; palette flags in `bin/.local/bin/pipes` | `~/.local/bin/pipes.sh`, `~/.local/bin/pipes` (symlinked) |
+| Zen theme (Twilight 1.24t) | `browsers/zen/userChrome.css`, `browsers/zen/user.js` | symlinked into the Zen profile by `scripts/link-browsers.sh` |
+| Firefox theme (158) | `browsers/firefox/userChrome.css`, `browsers/firefox/user.js` | symlinked into the Firefox profile by `scripts/link-browsers.sh` |
+| Spotify theme "GruvboxOrange" (spicetify 2.46.4, **Flatpak** Spotify) | `spicetify/.config/spicetify/Themes/GruvboxOrange/`, `scripts/install-spicetify.sh`, `scripts/spicetify-apply.sh` | theme symlinked; spicetify patches the Flatpak's Spotify files |
 
 Fedora packages for Phase 5: `sudo dnf install kitty fish btop cava playerctl`. Then `stow kitty fish btop cava fastfetch bin`.
 
@@ -61,6 +64,17 @@ Notes:
 - **kitty maps color 208 to the orange accent.** Color 208 is xterm's "dark orange", so tools that ask for it (pipes.sh) get `#f39a4b`.
 - **cava uses `method = pulse`.** Fedora builds cava without native PipeWire input, and PipeWire's Pulse layer serves the same audio.
 - **btop has `vim_keys` on:** h/j/k/l move around, matching the tiling keys.
+
+### Browsers and apps (Phase 6)
+
+- **userChrome.css uses variables, not selectors**, because both browsers rename things between versions. Zen's names come from its own `zen-theme.css`. Firefox 158 renamed its theme variables (`--toolbar-bgcolor` became `--toolbar-background-color` and so on), and the ones used here were checked against its `omni.ja`. If a browser update makes a part of the UI lose its colors, that's the first place to look.
+- **user.js** is reapplied at every browser start. To change one of its prefs for good, edit it here, not in `about:config`.
+- **Spotify:** the Snap version can't be themed (read-only image), so this uses the Flatpak. **After a Spotify Flatpak update** the files are root-owned and unthemed again. Run this in a terminal, then `./scripts/spicetify-apply.sh`:
+  ```sh
+  sudo sh -c 'D=/var/lib/flatpak/app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify; chmod a+wr "$D" && chmod -R a+wr "$D/Apps"'
+  ```
+- **New tab page:** the Bonjourr extension (installed by hand), with `gruv.jpg` as its background and its search bar on.
+- **Discord is not themed.** The options (Vencord, Vesktop) are client mods, which break Discord's Terms of Service.
 
 The tray shows only notifications and network. Everything else is behind its `^` arrow; the list is `trayHidden` in `scripts/bar.js`. A new app's tray icon shows until its id is added there.
 
@@ -160,3 +174,7 @@ If the desktop breaks:
 If Plasma won't draw a desktop at all, switch to a text console with Ctrl+Alt+F3, log in, and run steps 1–3 there. Then reboot.
 
 The old wallpaper (`Utterly-Nord`) is recorded in the backed-up `plasma-org.kde.plasma.desktop-appletsrc`, so step 3 brings it back.
+
+**Browsers and Spotify:**
+- Delete the `user.js` and `chrome/userChrome.css` symlinks in each browser profile. Prefs that `user.js` already set stay in `prefs.js`, so also reset them in `about:config`: `toolkit.legacyUserProfileCustomizations.stylesheets`, plus `zen.theme.*` in Zen.
+- `spicetify restore` puts Spotify's original files back.
