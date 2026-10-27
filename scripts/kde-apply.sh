@@ -88,10 +88,15 @@ kwriteconfig6 --file kdeglobals --group General --key TerminalApplication kitty
 kwriteconfig6 --file kdeglobals --group General --key TerminalService kitty.desktop
 
 # Launch keys. A component named "<app>.desktop" is a "service" component: KWin's shortcut
-# service launches that app itself, so registering kitty.desktop/_launch is all it takes.
+# service launches that app itself when the key is pressed.
 # Return=0x01000004 T=0x54; Ctrl=0x04000000 Alt=0x08000000
 set_keys org.kde.konsole.desktop _launch 0  # Konsole gives up Ctrl+Alt+T
-busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel doRegister as 4 kitty.desktop _launch kitty "Launch kitty"
-set_keys kitty.desktop _launch 2  4 $((0x13000004)) 0 0 0  4 $((0x0C000054)) 0 0 0  # Meta+Shift+Return, Ctrl+Alt+T
+# setForeignShortcutKeys only stores keys; a component created at runtime stays inactive, so
+# KWin never listens for them. setShortcutKeys with flags 6 (SetPresent=2 | NoAutoloading=4)
+# marks the action present, which activates it, the same way System Settings does it.
+busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel setShortcutKeys 'asa(ai)u' \
+    4 kitty.desktop _launch kitty "Launch kitty" \
+    2  4 $((0x13000004)) 0 0 0  4 $((0x0C000054)) 0 0 0 \
+    6 >/dev/null  # Meta+Shift+Return, Ctrl+Alt+T
 
 qdbus-qt6 org.kde.KWin /KWin reconfigure
