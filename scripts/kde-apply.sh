@@ -143,10 +143,11 @@ rule rice-web "rice: browsers on web" '^(zen-twilight|firefox)$' web
 rule rice-chat "rice: Discord on chat" '^(discord|Discord)$' chat
 rule rice-music "rice: Spotify on music" '^(spotify|Spotify)$' music
 rule rice-monitor "rice: monitor windows on mon" '^monitor-' mon
+rule rice-codewall "rice: codewall on term" '^codewall$' term
 # Keep rules made in System Settings; add ours to the list once.
 existing="$(kreadconfig6 --file kwinrulesrc --group General --key rules)"
 IFS=, read -r -a list <<<"$existing"
-for r in rice-web rice-chat rice-music rice-monitor; do
+for r in rice-web rice-chat rice-music rice-monitor rice-codewall; do
     [[ ",$existing," == *",$r,"* ]] || list+=("$r")
 done
 kwriteconfig6 --file kwinrulesrc --group General --key rules "$(IFS=,; echo "${list[*]}")"

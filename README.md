@@ -78,6 +78,7 @@ Every script is safe to re-run.
 | Firefox theme (158) | `browsers/firefox/userChrome.css`, `browsers/firefox/user.js` | symlinked into the Firefox profile by `scripts/link-browsers.sh` |
 | Desktop keys Meta+1–5 / Meta+Shift+1–5 | `scripts/kde-apply.sh` (Phase 7) | KWin shortcuts |
 | Window rules: browsers → web, Discord → chat, Spotify → music, monitor-* → mon | `scripts/kde-apply.sh` (`rule`) | `~/.config/kwinrulesrc` (groups `rice-*`) |
+| `codewall`: your repos' code typing itself out, on "term" at login | `bin/.local/bin/codewall`, repo list `codewall/.config/codewall/repos`, autostart `codewall/.config/autostart/codewall.desktop`, `scripts/codewall-sync.sh` | symlinked; gh: repos cloned code-only into `~/.cache/codewall` |
 | `monitor` launcher (btop + cava + pipes on "mon") | `bin/.local/bin/monitor`, `bin/.local/share/applications/monitor.desktop` | symlinked; "Monitor" in KRunner |
 | Spotify theme "GruvboxOrange" (spicetify 2.46.4, **Flatpak** Spotify) | `spicetify/.config/spicetify/Themes/GruvboxOrange/`, `scripts/install-spicetify.sh`, `scripts/spicetify-apply.sh` | theme symlinked; spicetify patches the Flatpak's Spotify files |
 
@@ -145,6 +146,13 @@ Desktops (dwm tags): 1 term, 2 web, 3 chat, 4 music, 5 mon.
 | Bar / launcher | Action |
 |---|---|
 | tap Meta, type `monitor` | open the monitor desktop: btop (left), cava and pipes (right) |
+| tap Meta, type `codewall` | reopen the codewall tile (it also starts at login, on term) |
+
+**codewall:**
+- **Which repos:** edit `~/.config/codewall/repos`. Each line is a local path, or `gh:owner/repo` followed by `./scripts/codewall-sync.sh`.
+- **How it picks:** a repo first, then a file in it, so a big repo like tailscale doesn't crowd out the small ones.
+- **Colors:** `bat --theme=ansi` highlights with the terminal's 16 colors, so the palette carries over.
+- **Speed and chunk size:** `CHARS_PER_SEC` and `MAX_LINES` at the top of the script.
 | Meta+Shift+Return or Ctrl+Alt+T | open kitty (Konsole no longer has Ctrl+Alt+T) |
 | tap Meta (or Alt+Space, Alt+F2) | KRunner: type an app name, Enter (dwm's dmenu). In Plasma 6.7 a Meta tap is a normal global shortcut (on KRunner's `_launch`), not kwinrc's old `[ModifierOnlyShortcuts]` |
 | click a tag icon | switch to that desktop |

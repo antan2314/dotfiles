@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Codewall
+Comment=Your repos' code typing itself out on the term desktop (rule in kde-apply.sh)
+Exec=kitty --class codewall codewall
+Icon=utilities-terminal
+Terminal=false

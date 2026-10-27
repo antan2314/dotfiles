@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Codewall
+Comment=Your repos' code typing itself out (decoration)
+Exec=kitty --class codewall codewall
+Icon=utilities-terminal
+Terminal=false
+Categories=System;

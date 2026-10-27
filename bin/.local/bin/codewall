@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""codewall: types out random chunks of code from your repos, forever. Pure decoration.
+
+Picks a repo, then a file in it (so every repo gets equal time), and types up to MAX_LINES lines
+of it. bat does the highlighting with --theme=ansi, which uses the terminal's 16 colors, so
+kitty's palette colors the code. Repos are listed in ~/.config/codewall/repos.
+"""
+import os
+import random
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+CONFIG = Path.home() / ".config/codewall/repos"
+CACHE = Path.home() / ".cache/codewall"
+# Keep in sync with the sparse-checkout patterns in scripts/codewall-sync.sh.
+CODE = {".py", ".go", ".rs", ".java", ".cs", ".js", ".ts", ".tsx", ".jsx", ".html", ".css",
+        ".c", ".h", ".cpp", ".hpp", ".kt", ".lua", ".sh", ".qml", ".swift"}
+SKIP_DIRS = {"vendor", "node_modules", "third_party", "testdata", "dist", "build", "target", ".github"}
+MAX_LINES = 60
+MAX_WIDTH = 160  # skip files with longer lines: minified or generated
+CHARS_PER_SEC = 55
+
+MUTED = "\x1b[38;2;124;111;100m"
+ACCENT = "\x1b[38;2;243;154;75m"
+RESET = "\x1b[0m"
+ANSI = re.compile(r"(\x1b\[[0-9;]*m)")
+
+
+def repos():
+    found = []
+    for line in CONFIG.read_text().splitlines():
+        entry = line.split("#", 1)[0].strip()
+        if not entry:
+            continue
+        path = CACHE / entry.rsplit("/", 1)[-1] if entry.startswith("gh:") else Path(os.path.expanduser(entry))
+        if (path / ".git").exists():
+            found.append(path)
+    return found
+
+
+def code_files(repo):
+    listed = subprocess.run(["git", "-C", str(repo), "ls-files"], capture_output=True, text=True).stdout
+    return [
+        name for name in listed.splitlines()
+        if Path(name).suffix in CODE
+        and not SKIP_DIRS.intersection(Path(name).parts)
+        and (repo / name).is_file()  # sparse clones list files that aren't checked out
+    ]
+
+
+def type_out(text):
+    """Print text like someone typing: escape codes instantly, characters with small random delays."""
+    for part in ANSI.split(text):
+        if not part:
+            continue
+        if ANSI.fullmatch(part):
+            sys.stdout.write(part)
+            continue
+        for ch in part:
+            sys.stdout.write(ch)
+            sys.stdout.flush()
+            if ch == "\n":
+                time.sleep(0.15)
+            elif ch in " \t":
+                time.sleep(0.003)  # indentation flies by
+            else:
+                time.sleep(random.uniform(0.4, 1.6) / CHARS_PER_SEC)
+
+
+def show_chunk(repo, name):
+    lines = (repo / name).read_text(errors="replace").splitlines()
+    if not lines or max(map(len, lines)) > MAX_WIDTH:
+        return False
+    start = random.randrange(max(1, len(lines) - MAX_LINES + 1))  # random window in long files
+    end = min(start + MAX_LINES, len(lines))
+    highlighted = subprocess.run(
+        ["bat", "--color=always", "--theme=ansi", "--style=plain", "--wrap=never", "--paging=never",
+         f"--line-range={start + 1}:{end}", str(repo / name)],
+        capture_output=True, text=True,
+    ).stdout.splitlines()
+
+    sys.stdout.write(f"\n{MUTED}── {ACCENT}{repo.name}{MUTED}/{name}  :{start + 1} ──{RESET}\n\n")
+    for number, line in enumerate(highlighted, start + 1):
+        sys.stdout.write(f"{MUTED}{number:>4}  {RESET}")
+        type_out(line + "\n")
+    return True
+
+
+def main():
+    sys.stdout.write("\x1b]2;codewall\x07")  # window title
+    while True:
+        available = repos()
+        if not available:
+            print(f"codewall: no repos found; check {CONFIG}")
+            time.sleep(60)
+            continue
+        repo = random.choice(available)
+        files = code_files(repo)
+        if files and show_chunk(repo, random.choice(files)):
+            time.sleep(3)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.stdout.write(RESET + "\n")

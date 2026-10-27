@@ -1,0 +1,15 @@
+# Repos codewall types out. One per line: a local path, or gh:<owner>/<repo>
+# (a code-only shallow clone in ~/.cache/codewall, made by scripts/codewall-sync.sh).
+# Each repo gets equal screen time no matter how many files it has.
+
+# my repos
+~/PycharmProjects/NicoleMariePhoto
+~/PycharmProjects/DSA-II
+~/projects/photosite
+~/PycharmProjects/OrbitalSatelliteTracker
+gh:antan2314/vpn-lite
+
+# my forks
+~/GolandProjects/tailscale
+gh:antan2314/artcraft
+gh:antan2314/photocraft
