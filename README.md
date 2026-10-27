@@ -100,7 +100,7 @@ Meta+Shift+Left/Right (move window to the previous/next screen) are unchanged.
 | Bar / launcher | Action |
 |---|---|
 | Meta+Shift+Return or Ctrl+Alt+T | open kitty (Konsole no longer has Ctrl+Alt+T) |
-| tap Meta (or Alt+Space) | KRunner: type an app name, Enter (dwm's dmenu) |
+| tap Meta (or Alt+Space, Alt+F2) | KRunner: type an app name, Enter (dwm's dmenu). In Plasma 6.7 a Meta tap is a normal global shortcut (on KRunner's `_launch`), not kwinrc's old `[ModifierOnlyShortcuts]` |
 | click a tag icon | switch to that desktop |
 | scroll / click on `vol` | change volume / mute |
 | click / right-click the song | play-pause / next |
@@ -134,6 +134,9 @@ If the desktop breaks:
    $k kwin "Window Quick Tile Bottom" "" "" 1 4 285212693 0 0 0            # Meta+Down
    $k kitty.desktop _launch "" "" 0
    $k org.kde.konsole.desktop _launch "" "" 1 4 201326676 0 0 0            # Ctrl+Alt+T back to Konsole
+   # Meta tap back to the app launcher; KRunner keeps Alt+Space, Alt+F2, Search
+   $k org.kde.krunner.desktop _launch "" "" 3 4 134217760 0 0 0 4 150994993 0 0 0 4 16777362 0 0 0
+   $k plasmashell "activate application launcher" "" "" 2 4 16777250 0 0 0 4 150994992 0 0 0   # Meta, Alt+F1
    ```
    Restoring `kdeglobals` in step 3 puts Konsole back as the default terminal.
 2. **Remove any Stow symlinks** that point into this repo (`stow -D <package>` for each package).
@@ -141,7 +144,6 @@ If the desktop breaks:
    ```sh
    systemctl --user stop plasma-plasmashell.service
    cp -a ~/rice-backup-2026-10-27/. ~/
-   kwriteconfig6 --file kwinrc --group ModifierOnlyShortcuts --key Meta --delete   # Meta opens the launcher again
    systemctl --user start plasma-plasmashell.service
    ```
    That brings back the old panels. The bar widgets and Panel Colorizer stay installed but unused. Remove them with `kpackagetool6 -t Plasma/Applet -r <id>` if you like.

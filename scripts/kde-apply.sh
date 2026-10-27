@@ -78,8 +78,17 @@ for i in "${!names[@]}"; do
     busctl --user call "${vdm[@]}" setDesktopName ss "${ids[$i]}" "${names[$i]}"
 done
 
-# Tapping Meta alone opens KRunner (like dwm's dmenu) instead of the app launcher.
-kwriteconfig6 --file kwinrc --group ModifierOnlyShortcuts --key Meta "org.kde.krunner,/App,,toggleDisplay"
+# Tapping Meta alone opens KRunner (like dwm's dmenu). In Plasma 6.7 a lone-modifier tap is an
+# ordinary global shortcut (Qt::Key_Meta = 0x01000022); kwinrc's old [ModifierOnlyShortcuts]
+# group is no longer read. The app launcher held Meta, but its widget left with the old dock.
+kwriteconfig6 --file kwinrc --group ModifierOnlyShortcuts --key Meta --delete  # obsolete, from an earlier run
+# F-keys are 0x01000030 + n-1 (F1=0x01000030); plain 0x30 would be the digit 0.
+set_keys plasmashell "activate application launcher" 1  4 $((0x08000000 | 0x01000030)) 0 0 0  # keep Alt+F1, drop Meta
+# KRunner: Meta, plus its usual Alt+Space, Alt+F2 and the Search key. Flags 6 = SetPresent|NoAutoloading.
+busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel setShortcutKeys 'asa(ai)u' \
+    4 org.kde.krunner.desktop _launch KRunner KRunner \
+    4  4 $((0x01000022)) 0 0 0  4 $((0x08000000 | 0x20)) 0 0 0  4 $((0x08000000 | 0x01000031)) 0 0 0  4 $((0x01000092)) 0 0 0 \
+    6 >/dev/null  # Meta, Alt+Space, Alt+F2, Search
 
 # --- Phase 5: kitty is the terminal ---
 
