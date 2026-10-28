@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# toys: terminal eye candy in the rice's colors. Pick one from the menu, quit it with q (or Ctrl+C)
+# and you're back at the menu; Esc leaves the menu.
+#   toys            the menu
+#   toys <name>     one toy straight away, e.g. toys bonsai
+#   toys random     a random one
+# Tools: see "toys" in the dotfiles README. Colors are the kitty palette: #f39a4b orange, #d8a657 yellow,
+# #ea6962 red, #d4be98 text, #1b1d22 background. fzf's numbers are terminal colors (208 = orange).
+set -uo pipefail
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH" # weathr and rusty-rain come from cargo
+
+# The menu, in order: name, then what you'll see. Each name has a toy_<name> function below.
+menu=(
+    "bonsai    a bonsai grows branch by branch, then another"
+    "aquarium  fish, sharks and a whale drift by"
+    "lava      a lava lamp in orange"
+    "sky       tonight's sky over home, in real time"
+    "weather   the weather outside right now, animated"
+    "matrix    falling code, the classic"
+    "rain      falling katakana in orange"
+    "pipes     the pipes from the monitor tiles"
+    "gif       a looping GIF from ~/Pictures/terminal-gifs"
+)
+
+# weathr's config holds the home coordinates, so astroterm reads them from there too.
+coord() { awk -F' *= *' -v k="$1" '$1 == k { print $2; exit }' ~/.config/weathr/config.toml; }
+
+toy_bonsai()   { cbonsai --screensaver --wait 6; } # live + infinite, and any key quits
+toy_aquarium() { asciiquarium; }
+toy_lava()     { lavat -g -G -c f39a4b -k ea6962 -s 3; }
+toy_sky()      { astroterm -cCum --latitude "$(coord latitude)" --longitude "$(coord longitude)"; }
+toy_weather()  { weathr --leaves; }
+toy_matrix()   { cmatrix -b; }
+toy_rain()     { rusty-rain -g jap -s -C 243,154,75 -H 212,190,152 -G 27,29,34; }
+toy_pipes()    { pipes; }
+toy_gif()      { gifloop; }
+
+pick() {
+    printf '%s\n' "${menu[@]}" |
+        fzf --layout=reverse --info=hidden --no-sort --border=sharp --border-label=' toys ' \
+            --prompt='> ' --pointer='>' \
+            --color='fg:7,bg+:0,fg+:7,hl:208,hl+:208,pointer:208,prompt:208,border:8,label:208' |
+        awk '{ print $1 }'
+}
+
+run() {
+    if ! declare -F "toy_$1" >/dev/null; then
+        echo "toys: no toy called '$1'. Run toys for the menu." >&2
+        return 1
+    fi
+    "toy_$1"
+    if (( $? == 127 )); then
+        read -rsn1 -p "That one isn't installed yet. Press a key."
+    fi
+}
+
+# A handler (not an ignore) so Ctrl+C stops the toy but brings you back to the menu.
+trap ':' INT
+
+case "${1:-}" in
+    "")     while choice=$(pick) && [[ -n $choice ]]; do run "$choice"; done ;;
+    random) names=("${menu[@]%% *}"); run "${names[RANDOM % ${#names[@]}]}" ;;
+    *)      run "$1" ;;
+esac

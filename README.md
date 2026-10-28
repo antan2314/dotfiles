@@ -23,17 +23,20 @@ Stow targets the parent directory by default (`~`), so these commands need no ex
 ```sh
 # 1. Packages (Fedora repos) and the font
 sudo dnf install stow kitty fish btop cava playerctl          # fastfetch ships with Fedora KDE
+sudo dnf install cbonsai asciiquarium astroterm cmatrix fzf gcc  # toys (gcc builds lavat)
+cargo install --locked weathr rusty-rain                     # toys, from crates.io (needs rustup)
 #    JetBrains Mono Nerd Font: unpack JetBrainsMono.tar.xz from the Nerd Fonts releases
 #    into ~/.local/share/fonts/JetBrainsMonoNerdFont/, then: fc-cache -f
 
 # 2. Link the config packages
 cd ~/dotfiles
-stow kde-colors wallpaper kde-decoration kitty fish btop cava fastfetch bin spicetify
+stow kde-colors wallpaper kde-decoration kitty fish btop cava fastfetch bin spicetify weathr
 
 # 3. Things that are downloaded (each pinned to a version + sha256)
 ./scripts/install-krohnkite.sh
 ./scripts/install-panel-colorizer.sh
 ./scripts/install-pipes.sh
+./scripts/install-lavat.sh         # builds the lava lamp for toys
 ./scripts/install-spicetify.sh
 ./scripts/install-widgets.sh       # the bar widgets in plasmoids/ (copied, see below)
 
@@ -87,6 +90,9 @@ Every script is safe to re-run.
 | Window rules: browsers → web, Discord → chat, Spotify → music, monitor-* and codewall → term | `scripts/kde-apply.sh` (`rule`) | `~/.config/kwinrulesrc` (groups `rice-*`) |
 | `codewall`: your repos' code typing itself out, on "term" at login | `bin/.local/bin/codewall`, repo list `codewall/.config/codewall/repos`, autostart `codewall/.config/autostart/codewall.desktop`, `scripts/codewall-sync.sh` | symlinked; gh: repos cloned code-only into `~/.cache/codewall` |
 | `monitor` (btop + cava + pipes on the **right screen** of term), also at login | `bin/.local/bin/monitor`, `bin/.local/bin/kwin-send-to-output`, `autostart/.config/autostart/monitor.desktop`, `bin/.local/share/applications/monitor.desktop` | symlinked; "Monitor" in KRunner |
+| `toys`: a menu of terminal eye candy (bonsai, aquarium, lava lamp, night sky, weather, matrix, rain, pipes, GIFs), in the palette | `bin/.local/bin/toys`, `bin/.local/share/applications/toys.desktop` | symlinked; "Toys" in KRunner; tools from dnf, cargo and `scripts/install-lavat.sh` (pinned + sha256) |
+| `gifloop`: a looping GIF filling the kitty window (kitty only) | `bin/.local/bin/gifloop` | symlinked; GIFs go in `~/Pictures/terminal-gifs/` (not in repo) |
+| weathr: home location and units for the weather and night-sky toys | `weathr/.config/weathr/config.toml` | symlinked |
 | Spotify theme "GruvboxOrange" (spicetify 2.46.4, **Flatpak** Spotify) | `spicetify/.config/spicetify/Themes/GruvboxOrange/`, `scripts/install-spicetify.sh`, `scripts/spicetify-apply.sh` | theme symlinked; spicetify patches the Flatpak's Spotify files |
 
 Fedora packages for Phase 5: `sudo dnf install kitty fish btop cava playerctl`. Then `stow kitty fish btop cava fastfetch bin`.
@@ -96,6 +102,7 @@ Notes:
 - **kitty maps color 208 to the orange accent.** Color 208 is xterm's "dark orange", so tools that ask for it (pipes.sh) get `#f39a4b`.
 - **cava uses `method = pulse`.** Fedora builds cava without native PipeWire input, and PipeWire's Pulse layer serves the same audio.
 - **btop has `vim_keys` on:** h/j/k/l move around, matching the tiling keys.
+- **The weather and night-sky toys use the coordinates in `weathr/.config/weathr/config.toml`**, set by hand (`auto = false`): IP auto-detect would find the NordVPN server, not home. On another machine or town, change them there; `toys` reads astroterm's location from the same file.
 
 ### Browsers and apps (Phase 6)
 
@@ -155,6 +162,7 @@ Desktops (dwm tags): 1 term, 2 web, 3 chat, 4 music. **Each screen has its own c
 |---|---|
 | tap Meta, type `monitor` | open the monitor tiles on the right screen (also runs at login) |
 | tap Meta, type `codewall` | reopen the codewall tile (it also starts at login, on term) |
+| tap Meta, type `toys` (or `toys` in kitty) | the toys menu: Enter runs one, `q` back to the menu, Esc closes. `toys bonsai`, `toys random` skip the menu |
 | Ctrl+Alt+Del (or tap Meta, type `log out`) | log out, restart or shut down. The bar has no app menu, and the lock screen only offers Sleep |
 
 **Screens by name:** KWin's window rules can only target a screen by its position, and that shifts if the TV on HDMI-A-1 is plugged in. So `monitor` uses `kwin-send-to-output DP-2 <classes>...`, which loads a one-shot KWin script that moves the windows to the screen *named* DP-2. The script loads from a fresh folder as `main.qml`, because KWin caches scripts by path and Qt rejects hyphenated QML file names.

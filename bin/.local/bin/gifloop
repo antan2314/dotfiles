@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# gifloop: fills the kitty window with a looping GIF until you press a key.
+#   gifloop          a random GIF from ~/Pictures/terminal-gifs
+#   gifloop <file>   that one
+# Uses kitty's own image support (icat), so it only works in kitty. The GIFs aren't in the repo.
+set -euo pipefail
+
+dir=~/Pictures/terminal-gifs
+
+if (( $# )); then
+    gif=$1
+else
+    shopt -s nullglob nocaseglob
+    gifs=("$dir"/*.gif)
+    if (( ${#gifs[@]} == 0 )); then
+        read -rsn1 -p "No GIFs in $dir yet. Drop some .gif files in there. Press a key."
+        exit 1
+    fi
+    gif=${gifs[RANDOM % ${#gifs[@]}]}
+fi
+
+clear
+tput civis
+trap 'kitty +kitten icat --clear; tput cnorm; clear' EXIT
+kitty +kitten icat --place "$(tput cols)x$(tput lines)@0x0" --scale-up --hold "$gif"

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Toys
+Comment=Terminal eye candy: bonsai, aquarium, lava lamp, night sky, weather, rain, pipes
+Icon=applications-games
+Exec=kitty --class toys toys
+Terminal=false
+Categories=Game;Amusement;

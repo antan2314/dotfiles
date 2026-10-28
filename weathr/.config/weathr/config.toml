@@ -1,0 +1,17 @@
+# weathr: animated weather for home. The toys menu's night sky reads latitude/longitude from here too.
+hide_hud = false
+silent = true
+
+[location]
+# Colorado Springs, CO. Set by hand: auto-detect would locate the NordVPN server instead.
+latitude = 38.8339
+longitude = -104.8214
+auto = false
+hide = false
+display = "city"
+city = "Colorado Springs"
+
+[units]
+temperature = "fahrenheit"
+wind_speed = "mph"
+precipitation = "inch"
