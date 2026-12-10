@@ -252,3 +252,9 @@ sudo rm -f /usr/share/sddm/themes/breeze/theme.conf.user   # didn't exist before
 **Browsers and Spotify:**
 - Delete the `user.js` and `chrome/userChrome.css` symlinks in each browser profile. Prefs that `user.js` already set stay in `prefs.js`, so also reset them in `about:config`: `toolkit.legacyUserProfileCustomizations.stylesheets`, plus `zen.theme.*` in Zen.
 - `spicetify restore` puts Spotify's original files back.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The configs come as is, with no warranty: back up your own setup before using them.
+
+Not covered: the wallpaper `wallpaper/.local/share/wallpapers/gruv.jpg` belongs to its creator and is here only for my own setup. The tools the `scripts/` folder downloads (pipes.sh, lavat and others) keep their own licenses.
